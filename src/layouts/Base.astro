@@ -1,0 +1,61 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.intro } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main><slot /></main>
+    {(site.email || site.github) && (
+      <footer>
+        {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+        {site.github && <a href={site.github}>GitHub</a>}
+      </footer>
+    )}
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fff, #131415);
+    --text: light-dark(#191a1b, #ececec);
+    --muted: light-dark(#606468, #a0a4a8);
+    --tile: light-dark(#e9ebec, #232527);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 1.0625rem/1.6 system-ui, sans-serif;
+  }
+  main, footer { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+  main { padding-block: clamp(3rem, 9vw, 7rem) 4rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-bottom: 3rem; }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .muted { color: var(--muted); }
+  .media { aspect-ratio: 16 / 10; background: var(--tile); overflow: hidden; }
+</style>
