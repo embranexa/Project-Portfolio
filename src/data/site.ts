@@ -4,6 +4,6 @@ export const site = {
   seeking: 'Looking to join a hard tech manufacturing startup in El Segundo.',
   // Leave a value empty to hide it.
   url: '', // public address, e.g. 'https://example.com'. Turns on the link preview image.
-  email: 'redfordhudson@proton.me',
+  email: 'redfordfoxhudson@proton.me',
   github: 'https://github.com/embranexa',
 };
