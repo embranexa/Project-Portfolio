@@ -2,6 +2,9 @@ import type { ImageMetadata } from 'astro';
 import v3Workbench from '../assets/step sensor/v3/workbench.jpg';
 import bench from '../assets/step sensor/v3/2026-12-20-17-39-22-097.jpg';
 import delivery from '../assets/step sensor/v3/2026-12-19-16-29-52-610.jpg';
+import v3CaseBattery from '../assets/step sensor/v3/enclosure-battery.jpg';
+import v3CaseOpen from '../assets/step sensor/v3/enclosure-open.jpg';
+import v3CaseClosed from '../assets/step sensor/v3/enclosure-closed.jpg';
 import v1Sketch from '../assets/step sensor/v1/1.jpg';
 import v1Bench from '../assets/step sensor/v1/2.jpg';
 import v1Wiring from '../assets/step sensor/v1/3.jpg';
@@ -11,6 +14,7 @@ import v2Solder from '../assets/step sensor/v2/3.jpg';
 import v2Socks from '../assets/step sensor/v2/socks-upgraded.jpg';
 import v2Enclosure from '../assets/step sensor/v2/enclosure.jpg';
 import v2Video from '../assets/step sensor/v2/output.mp4';
+import imuPrototype from '../assets/imu/prototype.jpg';
 import stage from '../assets/machine vision/Screenshot from 2026-12-30 12-27-43.png';
 import deckOpen from '../assets/cyberdeck/2026-12-19-16-01-21-325.jpg';
 import deckEarly from '../assets/cyberdeck/2026-12-06-19-19-00-655.jpg';
@@ -139,9 +143,10 @@ export const projects: Project[] = [
             title: 'Version 3: custom circuit boards',
             body: [
               'Two boards I designed in KiCad. A hub on the leg holds the ESP32, battery charging and power switching. A smaller pod at the ankle reads a motion sensor and a 16-zone pressure insole, which plugs in through a flexible printed circuit (FPC) connector.',
+              'The hub now has its own 3D printed case. The battery sits in the base, the board mounts above it, and the lid closes over both, with openings for the cables.',
               'I wrote a test program that checks the I2C bus, both ADCs, the motion sensor, interrupts and battery power states. It turned up a dead sensor link, which I traced to a reversed cable pinout. The harder lesson came from the battery.',
             ],
-            skills: ['KiCad schematics and board layout', 'FPC connectors', 'Ordering manufactured boards', 'Board bring-up and fault finding'],
+            skills: ['KiCad schematics and board layout', 'FPC connectors', 'Ordering manufactured boards', 'Board bring-up and fault finding', '3D printing an enclosure'],
             pros: ['16 pressure zones plus motion sensing', 'Compact, with battery charging built in', 'Identical copies are easy to order'],
             story: {
               title: 'The chip that smoked',
@@ -158,17 +163,15 @@ export const projects: Project[] = [
               { src: bench, alt: 'Hub and pod boards on a desk, connected to a clear pressure insole', caption: 'Hub, pod and insole on the bench' },
               { src: v3Workbench, alt: 'Workbench with a soldering station, fan and solder spool behind the hub, pod and insole', caption: 'On the workbench, with the soldering station' },
               { src: delivery, alt: 'Box of bubble-wrapped circuit boards next to several unwrapped boards', caption: 'Boards back from the manufacturer' },
+              { src: v3CaseBattery, alt: 'Open black 3D printed case holding a flat lithium battery, beside the hub and pod boards', caption: 'Battery in the base of the case' },
+              { src: v3CaseOpen, alt: 'Hub board seated in its 3D printed case, with the lid lying beside it', caption: 'Hub board mounted above the battery' },
+              { src: v3CaseClosed, alt: 'Closed black 3D printed case with a cable running to the pod board', caption: 'Case closed, with the pod connected' },
             ],
             models: [
               { src: '/models/unit_hub.glb', poster: hubPoster, title: 'Hub board', caption: 'Hub: 48 × 34 mm, two layers' },
               { src: '/models/unit_pod.glb', poster: podPoster, title: 'Pod board', caption: 'Pod: 40 × 30.5 mm, two layers, 16 analog channels' },
             ],
           },
-        ],
-        links: [
-          { label: 'Motion sensor, clip 1', url: instagram('reel/DKWHHlDxGdi') },
-          { label: 'Motion sensor, clip 2', url: instagram('reel/DKqS1iYisXq') },
-          { label: 'Motion sensor, clip 3', url: instagram('reel/DPncibogovP') },
         ],
       },
       {
@@ -181,7 +184,27 @@ export const projects: Project[] = [
           'The model sometimes swaps left and right hands. I added a step that follows each hand between frames and corrects its label.',
         ],
         photos: [{ src: stage, alt: 'Performer on stage beside a large projection of two raised hands with tracking lines between the fingers', caption: 'Hand tracking in a live performance' }],
-        links: [{ label: 'Machine vision performance', url: instagram('p/DZa4bdgEnzG') }],
+        links: [
+          { label: 'Machine vision performance', url: instagram('p/DZa4bdgEnzG') },
+          { label: 'Shaping patterns by hand', url: instagram('reel/Ddkv-zMC23r') },
+          { label: 'Playing a tone network', url: instagram('p/Dea-BnPG2zi') },
+          { label: 'Working on a first cover', url: instagram('reel/DhPTgVuCcSj') },
+        ],
+      },
+      {
+        id: 'imu',
+        title: 'Motion sensor (IMU)',
+        skills: ['Motion sensing', 'Rapid prototyping', 'Real-time signal mapping'],
+        cover: { src: imuPrototype, alt: 'Breadboard with a microcontroller and a small motion sensor module, both lit' },
+        body: [
+          'A handheld synthesizer controlled by movement. An inertial measurement unit (IMU) on a breadboard senses how it is turned, and its gyroscope signals set the pitch and rhythm of the sound.',
+          'I started with a proof of concept, then mapped separate axes to frequency and beat pattern. A later test uses the sensor to move a 3D model. Motion sensing is now built into the pod board of the step sensor.',
+        ],
+        links: [
+          { label: 'Motion synth, proof of concept', url: instagram('reel/DKWHHlDxGdi') },
+          { label: 'Control over pitch and rhythm', url: instagram('reel/DKqS1iYisXq') },
+          { label: 'Moving a 3D model', url: instagram('reel/DPncibogovP') },
+        ],
       },
       {
         id: 'audio-decompositor',
@@ -235,11 +258,6 @@ export const projects: Project[] = [
           { src: network, alt: 'TouchDesigner node network routing signals between music and visuals', caption: 'Signal routing in TouchDesigner' },
           { src: rig, alt: 'Laptop, projector and cables set up in a bare concrete room', caption: 'Portable projection setup' },
           { src: pc, alt: 'Compact black desktop computer with a carry strap', caption: 'Small form factor PC build' },
-        ],
-        links: [
-          { label: 'Performance 1', url: instagram('reel/Ddkv-zMC23r') },
-          { label: 'Performance 2', url: instagram('p/Dea-BnPG2zi') },
-          { label: 'Performance 3', url: instagram('reel/DhPTgVuCcSj') },
         ],
       },
     ],

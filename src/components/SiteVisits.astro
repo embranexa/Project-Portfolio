@@ -1,0 +1,176 @@
+---
+// Three linked views of the same visits: map, list and details. Pointing at a site in the map or
+// the list picks it out in all three. On narrow screens the details open under each list item.
+import { visits, maps, usBox } from '../data/visits';
+
+const [left, top, right, bottom] = usBox;
+const insetY = maps.us.size[1] + 30; // the enlarged area sits below the country
+const [insetWidth, insetHeight] = maps.socal.size;
+const first = visits[0].id;
+---
+
+<site-visits>
+  <div class="head">
+    <h2><span class="count">{visits.filter((v) => !v.event).length}</span> sites, coast to coast</h2>
+    <div>
+      <p>I learn a problem best where it happens: on the shop floor, in the warehouse or aboard the ship. I’ve spent more than five months embedded at Navy sites, and I’m at home traveling, joining a new team and asking the people who do the work what they need.</p>
+      <p class="fit">Ready for forward-deployed engineering, customer discovery and on-site rotations.</p>
+    </div>
+  </div>
+
+  <div class="views">
+    <svg viewBox={`0 0 1000 ${insetY + insetHeight}`} aria-hidden="true">
+      <defs>
+        <clipPath id="socal-clip"><rect width={insetWidth} height={insetHeight} /></clipPath>
+      </defs>
+      <path d={maps.us.path} class="land" />
+      <path d={`M${left} ${bottom}L0 ${insetY}M${right} ${bottom}L${insetWidth} ${insetY}`} class="zoom" />
+      <rect x={left} y={top} width={right - left} height={bottom - top} class="frame" />
+      <g transform={`translate(0 ${insetY})`}>
+        <rect width={insetWidth} height={insetHeight} class="sea" />
+        <g clip-path="url(#socal-clip)"><path d={maps.socal.path} class="land" /></g>
+        <rect width={insetWidth} height={insetHeight} class="frame" />
+        <text x={insetWidth - 20} y={42} text-anchor="end" class="region">Southern California</text>
+      </g>
+      {visits.map((v) => {
+        const x = v.at[0];
+        const y = v.at[1] + (v.map === 'socal' ? insetY : 0);
+        const toLeft = v.side === 'left';
+        return (
+          <g class:list={['pin', { active: v.id === first }]} data-id={v.id}>
+            <circle cx={x} cy={y} r="19" class="hit" />
+            <circle cx={x} cy={y} r="11" class="dot" />
+            {v.label && <text x={x + (toLeft ? -24 : 24)} y={y} dy="0.35em" text-anchor={toLeft ? 'end' : 'start'}>{v.label}</text>}
+          </g>
+        );
+      })}
+    </svg>
+
+    <ul class="list">
+      {visits.map((v) => (
+        <li class:list={['visit', { active: v.id === first }]} data-id={v.id}>
+          <button type="button" aria-expanded={v.id === first ? 'true' : 'false'} aria-controls={`visit-${v.id}`}>
+            <span class="name">{v.name}</span>
+            <span class="sub"><span>{v.place}</span><span>{v.stay}</span></span>
+          </button>
+          <div class="detail" id={`visit-${v.id}`}>
+            <h3>{v.name}</h3>
+            <dl>
+              <div><dt>Where</dt><dd>{v.place}</dd></div>
+              <div><dt>Visit</dt><dd>{[v.stay, v.date].filter(Boolean).join(', ')}</dd></div>
+              <div><dt>Through</dt><dd><a href={v.href}>{v.through}</a></dd></div>
+            </dl>
+            {v.points.map((point) => <p>{point}</p>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</site-visits>
+
+<script>
+  class SiteVisits extends HTMLElement {
+    connectedCallback() {
+      const items = [...this.querySelectorAll<HTMLElement | SVGElement>('[data-id]')];
+      const wide = matchMedia('(min-width: 60rem)');
+      let timer = 0;
+
+      // null folds everything shut, which only narrow screens do.
+      const show = (id: string | null) => {
+        clearTimeout(timer);
+        for (const item of items) {
+          const on = item.dataset.id === id;
+          item.classList.toggle('active', on);
+          item.querySelector('button')?.setAttribute('aria-expanded', String(on));
+        }
+      };
+
+      for (const item of items) {
+        const id = item.dataset.id!;
+        const target = item.querySelector<HTMLElement>('button') ?? item;
+        // The short delay lets the pointer cross other rows on its way to the details.
+        target.addEventListener('pointerenter', (e) => {
+          if ((e as PointerEvent).pointerType !== 'mouse' || !wide.matches) return;
+          clearTimeout(timer);
+          timer = window.setTimeout(() => show(id), 80);
+        });
+        target.addEventListener('pointerleave', () => clearTimeout(timer));
+        target.addEventListener('click', () => {
+          const fold = target !== item && !wide.matches && item.classList.contains('active');
+          show(fold ? null : id);
+        });
+      }
+    }
+  }
+  customElements.define('site-visits', SiteVisits);
+</script>
+
+<style>
+  site-visits { display: block; margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .head { display: grid; grid-template-columns: 2fr 3fr; align-items: end; gap: 1.5rem 3rem; }
+  h2 { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.05; text-wrap: balance; }
+  .count { display: block; color: var(--accent); font-size: clamp(5rem, 11vw, 8rem); line-height: 0.85; }
+  p { margin: 1rem 0 0; }
+  .head p:first-child { margin-top: 0; }
+  .fit { font-weight: 650; }
+
+  .views { position: relative; margin-top: 2.5rem; }
+  svg { display: block; width: 100%; height: auto; }
+  .land { fill: var(--tile); stroke: var(--line); stroke-width: 1.5; stroke-linejoin: round; }
+  .sea { fill: var(--bg); }
+  .frame, .zoom { fill: none; stroke: var(--rule); stroke-width: 2; }
+  .hit { fill: transparent; }
+  .dot { fill: var(--text); stroke: var(--bg); stroke-width: 3; transform-box: fill-box; transform-origin: center; transition: scale 0.15s; }
+  .pin { cursor: pointer; }
+  .pin.active .dot { fill: var(--accent); scale: 1.6; }
+  text { fill: var(--text); font-size: 27px; font-weight: 600; paint-order: stroke; stroke: var(--tile); stroke-width: 6px; stroke-linejoin: round; }
+  .active text { fill: var(--accent); }
+  .region { fill: var(--muted); font-weight: 400; }
+
+  .list { margin: 0; padding: 0; list-style: none; }
+  .visit { border-top: 1px solid var(--line); }
+  .visit:last-child { border-bottom: 1px solid var(--line); }
+  button {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+  }
+  button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .name { display: block; font-weight: 650; }
+  .sub { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--muted); font-size: 0.875rem; }
+  .sub span:last-child { flex: none; }
+  .active button, .active .sub { background: var(--accent); color: var(--on-accent); }
+  .visit:not(.active) .detail { display: none; }
+  .detail { padding: 1rem 0.75rem 1.5rem; }
+  h3 { margin: 0; font-size: 1.5rem; line-height: 1.15; }
+  dl { margin: 1rem 0 0; }
+  dl div { display: grid; grid-template-columns: 5rem 1fr; padding: 0.375rem 0; border-top: 1px solid var(--line); }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+
+  @media (max-width: 59.99rem) {
+    .list { margin-top: 2rem; }
+    .detail h3 { display: none; }
+    .detail dl { margin-top: 0; }
+    .detail dl div:first-child { border-top: 0; }
+  }
+  @media (max-width: 56rem) {
+    .head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 40rem) {
+    text { font-size: 36px; }
+  }
+  @media (min-width: 60rem) {
+    .views { display: grid; grid-template-columns: 5fr 3.75fr 3.75fr; gap: 2rem; align-items: start; }
+    /* The details share the third column. */
+    .detail { position: absolute; top: 0; right: 0; width: calc((100% - 4rem) * 0.3); padding: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
+</style>
