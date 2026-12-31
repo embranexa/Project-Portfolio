@@ -1,0 +1,101 @@
+---
+// Engraved drawings beside some sections, and a trace down the margin that fills as you scroll.
+import { drawings } from '../data/drawings';
+---
+
+<div class="background" aria-hidden="true">
+  {Object.entries(drawings).map(([name, d]) => (
+    <template data-drawing={name}>
+      <div class="plate">
+        <svg viewBox={d.box}>
+          <path d={d.path} />
+          {name === 'deck' && <><text x="0" y="-142">360</text><text transform="translate(202 0) rotate(-90)">230</text></>}
+        </svg>
+      </div>
+    </template>
+  ))}
+  <div class="trace"><svg class="rest"></svg><svg class="live"></svg><i></i></div>
+</div>
+
+<script>
+  // Which part is drawn beside which section.
+  const DRAWN: Record<string, string> = { projects: 'hub', 'step-sensor': 'pod', cyberdeck: 'deck', 'live-system': 'hub' };
+  const LEAD = 60; // straight run before it does
+
+  const root = document.documentElement;
+  const background = document.querySelector<HTMLElement>('.background')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('main > section')];
+
+  for (const section of sections) {
+    const template = background.querySelector<HTMLTemplateElement>(`[data-drawing="${DRAWN[section.id]}"]`);
+    if (template) section.prepend(template.content.cloneNode(true));
+  }
+
+  const trace = background.querySelector<HTMLElement>('.trace')!;
+  const [rest, live] = trace.querySelectorAll('svg');
+  const head = trace.querySelector('i')!;
+  let stops: number[] = []; // where each section's line crosses the trace
+  let height = 0;
+  let jog = 12; // how far the trace steps sideways after each section
+
+  const xAt = (y: number) =>
+    stops.reduce((x, stop, i) => {
+      const t = Math.min(Math.max((y - stop - LEAD) / jog, 0), 1);
+      return x + (i % 2 ? -1 : 1) * t * jog;
+    }, 7);
+
+  const follow = () => {
+    const range = root.scrollHeight - innerHeight;
+    const y = range > 0 ? Math.min(Math.max(scrollY / range, 0), 1) * height : 0;
+    live.style.clipPath = `inset(0 0 ${height - y}px 0)`;
+    head.style.transform = `translate(${xAt(y)}px, ${y}px)`;
+    live.querySelectorAll('circle').forEach((ring, i) => ring.classList.toggle('lit', y > stops[i]));
+  };
+
+  const layout = () => {
+    height = root.scrollHeight;
+    jog = innerWidth < 1400 ? 5 : 12; // narrow margins leave less room
+    stops = sections.map((s) => Math.round(s.getBoundingClientRect().top + scrollY) + 1);
+    const line = stops.map((y) => {
+      const x = xAt(y);
+      return `L${x} ${y - 6}M${x} ${y + 6}V${y + LEAD}L${xAt(y + LEAD + jog)} ${y + LEAD + jog}`;
+    });
+    for (const svg of [rest, live]) {
+      svg.setAttribute('height', String(height));
+      svg.innerHTML = `<path d="M7 0${line.join('')}V${height}"/>${stops.map((y) => `<circle cx="${xAt(y)}" cy="${y}" r="6"/>`).join('')}`;
+    }
+    follow();
+  };
+  new ResizeObserver(layout).observe(document.querySelector('main')!);
+  addEventListener('resize', layout);
+  addEventListener('scroll', follow, { passive: true });
+</script>
+
+<style is:global>
+  .background { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+  .trace { position: absolute; top: 0; left: max(0px, calc(50% - 43rem)); }
+  .trace svg { position: absolute; top: 0; left: 0; width: 1.75rem; fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .trace .rest { stroke: var(--rule); }
+  /* Rings hide the section line behind them. */
+  .trace circle { fill: var(--bg); }
+  .trace .lit { fill: var(--accent); }
+  .trace i { position: absolute; top: -4px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+  /* Starts right of the text column, runs off the page, and fades out before the photos. */
+  .plate {
+    position: absolute;
+    top: 0;
+    left: 44.5rem;
+    z-index: -2;
+    width: calc(50vw + 50% - 44.5rem);
+    height: 26rem;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 40%, transparent);
+  }
+  .plate svg { display: block; width: 58rem; margin-top: -9rem; fill: none; stroke: var(--engrave); filter: drop-shadow(0 1px 0 var(--engrave-edge)); }
+  .plate path { vector-effect: non-scaling-stroke; }
+  .plate text { fill: var(--engrave); stroke: none; font-size: 9px; font-weight: 600; text-anchor: middle; }
+  @media (max-width: 52rem) { .plate { display: none; } }
+  @media print { .background, .plate { display: none; } }
+</style>

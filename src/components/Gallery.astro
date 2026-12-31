@@ -1,0 +1,53 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Photo } from '../data/projects';
+
+interface Props {
+  photos: Photo[];
+}
+const { photos } = Astro.props;
+const items = await Promise.all(
+  photos.map(async (p) => ({
+    ...p,
+    full: (await getImage({ src: p.src, width: Math.min(p.src.width, 2000), format: 'webp' })).src,
+  })),
+);
+---
+
+<ul class:list={['gallery', { single: items.length === 1 }]}>
+  {items.map((p) => (
+    <li>
+      <figure>
+        <a href={p.full}>
+          <Image
+            src={p.src}
+            alt={p.alt}
+            widths={[400, 700, 1040, 1600].filter((w) => w <= p.src.width)}
+            sizes={items.length === 1 ? '(max-width: 48rem) 100vw, 45rem' : '(max-width: 40rem) 100vw, 32rem'}
+          />
+        </a>
+        {p.caption && <figcaption>{p.caption}</figcaption>}
+      </figure>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .single { grid-template-columns: minmax(0, 45rem); }
+  /* An odd last photo would leave a hole, so the first one spans the row. */
+  .gallery:not(.single) li:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .gallery:not(.single) li:first-child:nth-last-child(odd) a { aspect-ratio: 16 / 9; }
+  a { display: block; aspect-ratio: 4 / 3; background: var(--tile); }
+  .single a { aspect-ratio: auto; }
+  @media (max-width: 40rem) {
+    .gallery { grid-template-columns: 1fr; }
+  }
+</style>

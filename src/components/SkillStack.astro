@@ -1,0 +1,125 @@
+---
+import { layers } from '../data/skills';
+---
+
+<skill-stack>
+  <div class="intro"><slot /></div>
+  <div class="scene"></div>
+  <div class="layers">
+    {layers.map((layer, i) => (
+      <div class:list={['layer', { active: i === 0 }]} data-id={layer.id}>
+        <button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`layer-${layer.id}`}>
+          {layer.title}
+        </button>
+        <div class="panel" id={`layer-${layer.id}`}>
+          <p>{layer.skills.join(', ')}</p>
+          <ul>
+            {layer.evidence.map((e) => (
+              <li>
+                <a href={e.href}>{e.label}</a>
+                <span class="muted">{e.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</skill-stack>
+
+<script>
+  class SkillStack extends HTMLElement {
+    connectedCallback() {
+      const layers = [...this.querySelectorAll<HTMLElement>('.layer')];
+      const wide = matchMedia('(min-width: 60rem)');
+      let timer = 0;
+      let highlight = (_id: string) => {};
+
+      // null folds everything shut, which only narrow screens do.
+      const show = (id: string | null) => {
+        clearTimeout(timer);
+        for (const layer of layers) {
+          const on = layer.dataset.id === id;
+          layer.classList.toggle('active', on);
+          layer.querySelector('button')!.setAttribute('aria-expanded', String(on));
+        }
+        if (id) highlight(id);
+      };
+
+      for (const layer of layers) {
+        const id = layer.dataset.id!;
+        const button = layer.querySelector('button')!;
+        // The short delay lets the pointer cross other layers on its way to the links.
+        button.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse' || !wide.matches) return;
+          clearTimeout(timer);
+          timer = window.setTimeout(() => show(id), 120);
+        });
+        button.addEventListener('pointerleave', () => clearTimeout(timer));
+        button.addEventListener('click', () => {
+          show(!wide.matches && layer.classList.contains('active') ? null : id);
+        });
+      }
+
+      // The page works without the 3D scene, so load it last and shrug off failures.
+      const scene = this.querySelector<HTMLElement>('.scene')!;
+      const load = async () => {
+        try {
+          const { mountStack } = await import('../scripts/stack');
+          const ids = layers.map((l) => l.dataset.id!);
+          highlight = await mountStack(scene, ids, show);
+          highlight(this.querySelector<HTMLElement>('.layer.active')?.dataset.id ?? ids[0]);
+          scene.classList.add('ready');
+        } catch (error) {
+          console.error(error);
+          scene.classList.add('failed');
+        }
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 });
+      else setTimeout(load, 200);
+    }
+  }
+  customElements.define('skill-stack', SkillStack);
+</script>
+
+<style>
+  skill-stack { display: block; position: relative; }
+  .scene { position: relative; height: 26rem; opacity: 0; transition: opacity 0.6s; }
+  .scene.ready { opacity: 1; }
+  .scene.failed { display: none; }
+  .scene :global(canvas) { position: absolute; inset: 0; cursor: grab; }
+  .scene :global(canvas:active) { cursor: grabbing; }
+  .layer { border-top: 1px solid var(--line); }
+  .layer:last-child { border-bottom: 1px solid var(--line); }
+  button {
+    display: block;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-stretch: 112%;
+    text-align: left;
+    cursor: pointer;
+  }
+  button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .active button { background: var(--accent); color: var(--on-accent); }
+  .panel { padding: 1rem 0.75rem 1.5rem; }
+  .panel p { margin: 0 0 1rem; font-weight: 600; }
+  .layer:not(.active) .panel { display: none; }
+  ul { display: grid; gap: 0.75rem 2rem; margin: 0; padding: 0; list-style: none; }
+  li { line-height: 1.4; }
+  li span { display: block; }
+  @media (min-width: 60rem) {
+    skill-stack { min-height: 47.5rem; }
+    .intro, .layers { width: 40%; }
+    .layers { margin-top: 2.5rem; }
+    .scene { position: absolute; inset: -3rem 0 14rem 42%; height: auto; }
+    /* Panels share one spot under the scene, so switching layers never moves the page. */
+    .panel { position: absolute; left: 47%; right: 0; top: calc(100% - 13rem); padding: 0; }
+    ul { grid-template-columns: 1fr 1fr; }
+  }
+</style>

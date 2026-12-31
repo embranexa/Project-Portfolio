@@ -3,3 +3,8 @@ dist/
 .astro/
 .env*
 .DS_Store
+
+# Not used on the site; kept out of the public repo
+src/assets/cyberdeck/kinda suck/
+# Shows a shipping label
+src/assets/step sensor/v3/2026-12-20-22-06-34-428.jpg

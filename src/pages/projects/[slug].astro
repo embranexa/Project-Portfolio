@@ -1,5 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Gallery from '../../components/Gallery.astro';
+import ScrollTour from '../../components/ScrollTour.astro';
+import Generation from '../../components/Generation.astro';
+import SystemDiagram from '../../components/SystemDiagram.astro';
+import Media from '../../components/Media.astro';
 import { projects, type Project } from '../../data/projects';
 
 export function getStaticPaths() {
@@ -13,22 +18,56 @@ const { project } = Astro.props;
 ---
 
 <Base title={project.title} description={project.summary}>
-  <p class="back"><a href="/">All projects</a></p>
   <h1>{project.title}</h1>
-  <p class="muted">{project.year}, {project.tools.join(', ')}</p>
-
-  <div class="media">
-    {project.image && <img src={project.image} alt={project.title} />}
-  </div>
+  <p class="muted">{[project.date, ...project.tools].filter(Boolean).join(', ')}</p>
 
   <div class="text">
     {project.body.map((paragraph) => <p>{paragraph}</p>)}
-    {project.link && <p><a href={project.link}>View project</a></p>}
   </div>
+
+  {project.sections && (
+    <nav aria-label="Sections">
+      {project.sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+    </nav>
+  )}
+
+  {project.slug === 'embra-nexa' && <SystemDiagram />}
+
+  {project.photos && <Gallery photos={project.photos} />}
+
+  {project.sections?.map((s) => (
+    <section id={s.id}>
+      <h2>{s.title}</h2>
+      <p class="muted">{s.skills.join(', ')}</p>
+      <div class="text">
+        {s.body.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      {s.steps && (
+        <ol class="steps">
+          {s.steps.map((step) => (
+            <li>
+              <h3>{step.title}</h3>
+              <p class="muted">{step.detail}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      {s.exploded && <ScrollTour steps={s.exploded} />}
+      {s.generations?.map((g) => <Generation generation={g} />)}
+      <Media media={s} />
+    </section>
+  ))}
 </Base>
 
 <style>
-  .back { margin: 0 0 2rem; }
-  .media { margin: 2rem 0; }
-  .text { max-width: 40rem; }
+  .text { max-width: 40rem; margin-top: 2rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 2rem; }
+  h2 { margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; }
+  h2 + p { margin: 0.5rem 0 0; }
+  section .text { margin-top: 1.5rem; }
+  .steps { max-width: 40rem; margin: 2rem 0 0; padding-left: 1.5rem; }
+  .steps li + li { margin-top: 0.875rem; }
+  .steps li::marker { color: var(--muted); }
+  .steps h3, .steps p { margin: 0; }
+  .steps h3 { font-size: 1.0625rem; }
 </style>

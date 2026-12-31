@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import type { Model } from '../data/projects';
+
+interface Props {
+  model: Model;
+}
+const { model } = Astro.props;
+---
+
+<figure>
+  <model-stage data-src={model.src} data-title={model.title}>
+    <Image src={model.poster} alt={`3D model of the ${model.title.toLowerCase()}`} width={1000} />
+    <button type="button">View in 3D</button>
+  </model-stage>
+  <figcaption>{model.caption}</figcaption>
+</figure>
+
+<style>
+  model-stage {
+    display: block;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--tile);
+    overflow: hidden;
+  }
+  model-stage img { object-fit: contain; }
+  button {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--text);
+    color: var(--bg);
+    font: inherit;
+    cursor: pointer;
+  }
+  button:disabled { cursor: default; }
+  button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  model-stage :global(canvas) { position: absolute; inset: 0; cursor: grab; }
+  model-stage :global(canvas:active) { cursor: grabbing; }
+</style>
+
+<script>
+  class ModelStage extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const load = async () => {
+        if (button.disabled) return;
+        button.disabled = true;
+        button.textContent = 'Loading';
+        try {
+          const { mountViewer } = await import('../scripts/viewer');
+          await mountViewer(this, this.dataset.src!, `${this.dataset.title}, 3D model. Drag to rotate.`);
+          this.querySelector('img')?.remove();
+          button.remove();
+        } catch (error) {
+          console.error(error);
+          button.disabled = false;
+          button.textContent = "Couldn't load. Try again";
+        }
+      };
+      button.addEventListener('click', load);
+
+      // Start turning on arrival, unless the visitor prefers less motion or less data.
+      const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+      if (connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const arrival = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        arrival.disconnect();
+        load();
+      });
+      arrival.observe(this);
+    }
+  }
+  customElements.define('model-stage', ModelStage);
+</script>

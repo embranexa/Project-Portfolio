@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { layers } from '../data/skills';
+import { awards, clearance, education, groups, publications, siteVisits } from '../data/resume';
+---
+
+<Base title="Resume" description={`Resume of ${site.name}: experience, research, projects, publications and awards.`}>
+  <h1 class="screen">Resume</h1>
+  <h1 class="paper">{site.name}</h1>
+  <p class="lead">{site.seeking}</p>
+  <p class="muted facts">
+    <span>{clearance}</span>
+    <span class="paper">{site.email}</span>
+    <span class="paper">{site.github.replace('https://', '')}</span>
+    <a class="screen" href="/redford-hudson-resume.pdf">Download as PDF</a>
+  </p>
+
+  <section>
+    <h2>Education</h2>
+    <div class="entry">
+      <p class="date muted">{education.date}</p>
+      <div>
+        <h3>{education.title}</h3>
+        <p class="muted">{education.org}</p>
+      </div>
+    </div>
+  </section>
+
+  {groups.map((group) => (
+    <section>
+      <h2>{group.title}</h2>
+      {group.entries.map((e) => (
+        <div class="entry" id={e.id}>
+          <p class="date muted">{e.date}</p>
+          <div>
+            <h3>{e.title}</h3>
+            {e.org && <p class="muted">{e.org}</p>}
+            <ul class="points">{e.points.map((point) => <li>{point}</li>)}</ul>
+            {e.links && (
+              <p class="links">{e.links.map((l) => <a href={l.url}>{l.label}</a>)}</p>
+            )}
+          </div>
+        </div>
+      ))}
+    </section>
+  ))}
+
+  <section>
+    <h2>Publications</h2>
+    {publications.map((p) => (
+      <div class="block">
+        <h3><a href={p.url}>{p.title}</a></h3>
+        <p class="muted">{p.authors} {p.venue}</p>
+      </div>
+    ))}
+  </section>
+
+  <section>
+    <h2>Skills</h2>
+    {layers.map((l) => (
+      <div class="block skill">
+        <h3>{l.title}</h3>
+        <p class="muted">{l.skills.join(', ')}</p>
+      </div>
+    ))}
+  </section>
+
+  <section>
+    <h2>Awards and honors</h2>
+    {awards.map((a) => (
+      <div class="entry tight">
+        <p class="date muted">{a.date}</p>
+        <p>{a.title}</p>
+      </div>
+    ))}
+  </section>
+
+  <section>
+    <h2>Site visits</h2>
+    <ul class="points visits">{siteVisits.map((v) => <li>{v}</li>)}</ul>
+  </section>
+</Base>
+
+<style>
+  p, h3 { margin: 0; }
+  .lead { margin-top: 0.75rem; font-weight: 650; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.25rem; }
+  .paper { display: none; }
+  section { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: clamp(1.75rem, 3vw, 2.25rem); }
+  h2 { margin: 0 0 1.5rem; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; }
+  h3 { font-size: 1.125rem; line-height: 1.4; }
+  .entry { display: grid; grid-template-columns: 11rem minmax(0, 42rem); gap: 0.25rem 2rem; scroll-margin-top: 2rem; }
+  .entry + .entry { margin-top: 2rem; }
+  .tight + .tight { margin-top: 0.5rem; }
+  .entry:target h3 { text-decoration: underline; text-underline-offset: 0.2em; }
+  .block { max-width: 42rem; }
+  .block + .block { margin-top: 1.25rem; }
+  .points { max-width: 42rem; margin: 0.5rem 0 0; padding-left: 1.125rem; }
+  .points li + li { margin-top: 0.25rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.5rem; }
+  @media (max-width: 40rem) {
+    .entry { grid-template-columns: 1fr; }
+    .date:empty { display: none; }
+  }
+  /* The PDF is this page, printed. */
+  @page { size: letter; margin: 0.45in 0.6in; }
+  @media print {
+    .screen { display: none; }
+    h1.paper { display: block; font-size: 22pt; }
+    span.paper { display: inline; }
+    .lead, .facts, .entry, .block, .points { font-size: 8.8pt; line-height: 1.28; }
+    .lead { margin-top: 4pt; }
+    section { margin-top: 7.5pt; padding-top: 0; }
+    h2 { margin-bottom: 3pt; font-size: 12pt; break-after: avoid; }
+    h3 { font-size: 9.3pt; line-height: 1.28; }
+    .entry { grid-template-columns: 1.4in 1fr; gap: 0 0.2in; break-inside: avoid; }
+    .entry + .entry, .block + .block { margin-top: 4pt; }
+    .tight + .tight { margin-top: 1pt; }
+    .block, .points { max-width: none; }
+    .points { margin-top: 1pt; }
+    .points li + li { margin-top: 0; }
+    .skill { display: grid; grid-template-columns: 2.1in 1fr; gap: 0 0.2in; break-inside: avoid; }
+    .skill + .skill { margin-top: 1pt; }
+    .visits { columns: 2; }
+    .links { display: none; }
+    a { text-decoration: none; }
+  }
+</style>

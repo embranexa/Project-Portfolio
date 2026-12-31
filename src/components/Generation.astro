@@ -1,0 +1,69 @@
+---
+import Media from './Media.astro';
+import type { Generation } from '../data/projects';
+
+interface Props {
+  generation: Generation;
+}
+const { generation: g } = Astro.props;
+const lists = [
+  { title: 'Skills learned', items: g.skills },
+  { title: 'Pros', items: g.pros },
+  { title: 'Cons', items: g.cons },
+];
+---
+
+<article id={g.id}>
+  <h3>{g.title}</h3>
+  <div class="text">
+    {g.body.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+  <div class="lists">
+    {lists.map((l) => (
+      <div>
+        <h4>{l.title}</h4>
+        <ul>{l.items.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    ))}
+  </div>
+  {g.story && (
+    <div class="story">
+      <h4>{g.story.title}</h4>
+      <p>{g.story.intro}</p>
+      <ol>
+        {g.story.steps.map((step) => (
+          <li>
+            <h5>{step.title}</h5>
+            <p>{step.detail}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+  <Media media={g} />
+</article>
+
+<style>
+  article { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+  h3 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.5rem); line-height: 1.25; }
+  .text { max-width: 40rem; margin-top: 0.75rem; }
+  .lists { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem 2rem; margin-top: 1.5rem; }
+  h4 { margin: 0; font-size: 1rem; }
+  ul { margin: 0.375rem 0 0; padding-left: 1.125rem; }
+  li + li { margin-top: 0.25rem; }
+  li::marker { color: var(--muted); }
+  .story { margin-top: 2.5rem; padding: 1.75rem; background: var(--tile); }
+  .story h4 { font-size: 1.25rem; font-weight: 700; font-stretch: 112%; }
+  .story p { margin: 0.375rem 0 0; }
+  .story ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .story li { margin: 0; line-height: 1.45; }
+  h5 { margin: 0; font-size: 1rem; }
+  @media (max-width: 64rem) {
+    .story ol { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 40rem) {
+    .story { padding: 1.25rem; }
+    .story ol { grid-template-columns: 1fr; }
+    .lists { grid-template-columns: 1fr; }
+  }
+</style>

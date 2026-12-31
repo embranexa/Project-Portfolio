@@ -1,0 +1,130 @@
+---
+interface Node {
+  id: string;
+  title: string;
+  detail: string;
+  href?: string;
+}
+type Box = [x: number, y: number, w: number, h: number];
+interface Layout {
+  name: string;
+  size: [number, number];
+  boxes: Record<string, Box>;
+  edges: { path: string; label?: string; at?: [number, number]; anchor?: string }[];
+}
+
+const nodes: Node[] = [
+  { id: 'step', title: 'Step sensor', detail: 'Pressure and motion', href: '#step-sensor' },
+  { id: 'camera', title: 'Camera', detail: 'Both hands' },
+  { id: 'tidal', title: 'TidalCycles', detail: 'Live-coded patterns' },
+  { id: 'receiver', title: 'Receiver', detail: 'ESP32 on USB' },
+  { id: 'vision', title: 'Hand tracking', detail: 'MediaPipe in Python', href: '#machine-vision' },
+  { id: 'songs', title: 'Audio models', detail: 'Split songs into parts', href: '#audio-decompositor' },
+  { id: 'td', title: 'TouchDesigner', detail: 'Routes the signals', href: '#live-system' },
+  { id: 'reaper', title: 'Reaper', detail: 'Mixes the audio' },
+  { id: 'visuals', title: 'Visuals', detail: 'Projector' },
+  { id: 'sound', title: 'Sound', detail: 'Speakers' },
+];
+
+const layouts: Layout[] = [
+  {
+    name: 'wide',
+    size: [1200, 400],
+    boxes: {
+      step: [1, 1, 230, 76], camera: [1, 109, 230, 76], tidal: [1, 217, 230, 76],
+      receiver: [323, 1, 230, 76], vision: [323, 109, 230, 76], songs: [323, 323, 230, 76],
+      td: [645, 1, 230, 292], reaper: [645, 323, 230, 76],
+      visuals: [967, 109, 232, 76], sound: [967, 323, 232, 76],
+    },
+    edges: [
+      { path: 'M231 39H317', label: 'Radio', at: [274, 29] },
+      { path: 'M553 39H639', label: 'USB', at: [596, 29] },
+      { path: 'M231 147H317', label: 'Video', at: [274, 137] },
+      { path: 'M553 147H639', label: 'OSC', at: [596, 137] },
+      { path: 'M231 255H639', label: 'OSC', at: [435, 245] },
+      { path: 'M553 361H639', label: 'Stems', at: [596, 351] },
+      { path: 'M760 293V317' },
+      { path: 'M875 147H961' },
+      { path: 'M875 361H961' },
+    ],
+  },
+  {
+    name: 'tall',
+    size: [360, 560],
+    boxes: {
+      step: [1, 1, 112, 62], camera: [124, 1, 112, 62], tidal: [247, 1, 112, 62],
+      receiver: [1, 111, 112, 62], vision: [124, 111, 112, 62],
+      td: [1, 221, 358, 62],
+      reaper: [1, 331, 172, 62], visuals: [187, 331, 172, 62],
+      sound: [1, 471, 172, 62], songs: [187, 471, 172, 62],
+    },
+    edges: [
+      { path: 'M57 63V105', label: 'Radio', at: [65, 89], anchor: 'start' },
+      { path: 'M57 173V215', label: 'USB', at: [65, 199], anchor: 'start' },
+      { path: 'M180 63V105', label: 'Video', at: [188, 89], anchor: 'start' },
+      { path: 'M180 173V215', label: 'OSC', at: [188, 199], anchor: 'start' },
+      { path: 'M303 63V215', label: 'OSC', at: [311, 144], anchor: 'start' },
+      { path: 'M87 283V325' },
+      { path: 'M273 283V325' },
+      { path: 'M50 393V465' },
+      { path: 'M273 471V432H130V399', label: 'Stems', at: [200, 424] },
+    ],
+  },
+];
+---
+
+<figure>
+  {layouts.map((l) => (
+    <svg class={l.name} viewBox={`0 0 ${l.size[0]} ${l.size[1]}`} role="group" aria-label="How the parts of Embra Nexa connect">
+      <defs>
+        <marker id={`arrow-${l.name}`} viewBox="0 0 8 8" refX="1" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0L8 4L0 8Z" class="head" />
+        </marker>
+      </defs>
+      {l.edges.map((e) => (
+        <>
+          <path d={e.path} class="edge" marker-end={`url(#arrow-${l.name})`} />
+          {e.label && <text x={e.at![0]} y={e.at![1]} class="label" text-anchor={e.anchor ?? 'middle'}>{e.label}</text>}
+        </>
+      ))}
+      {nodes.map((n) => {
+        const [x, y, w, h] = l.boxes[n.id];
+        const Tag = n.href ? 'a' : 'g';
+        const wide = l.name === 'wide';
+        const showDetail = wide || w > 150;
+        const middle = y + h / 2;
+        return (
+          <Tag {...(n.href ? { href: n.href } : {})}>
+            <rect x={x} y={y} width={w} height={h} class:list={['box', { linked: n.href }]} />
+            <text x={x + (wide ? 16 : 10)} y={showDetail ? middle - 4 : middle + 5} class="title">{n.title}</text>
+            {showDetail && <text x={x + (wide ? 16 : 10)} y={middle + (wide ? 20 : 15)} class="detail">{n.detail}</text>}
+          </Tag>
+        );
+      })}
+    </svg>
+  ))}
+  <figcaption>How it fits together. Orange blocks link to their sections below.</figcaption>
+</figure>
+
+<style>
+  figure { margin-top: 3rem; }
+  svg { display: block; width: 100%; height: auto; }
+  .box { fill: var(--tile); }
+  .linked { fill: var(--accent); }
+  a:hover .linked { fill: color-mix(in oklab, var(--accent), var(--text) 18%); }
+  a:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  text { fill: var(--text); font-size: 17px; }
+  a text { fill: var(--on-accent); }
+  .title { font-weight: 650; font-stretch: 108%; }
+  .detail { font-size: 15px; }
+  .label { font-size: 14px; fill: var(--muted); }
+  .edge { fill: none; stroke: var(--text); stroke-width: 1.5; }
+  .head { fill: var(--text); }
+  .tall { display: none; }
+  .tall .title { font-size: 14px; font-stretch: 100%; }
+  .tall .detail, .tall .label { font-size: 13px; }
+  @media (max-width: 48rem) {
+    .wide { display: none; }
+    .tall { display: block; }
+  }
+</style>
