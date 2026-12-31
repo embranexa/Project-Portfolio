@@ -11,6 +11,7 @@ import { awards, clearance, education, groups, publications, siteVisits } from '
   <p class="lead">{site.seeking}</p>
   <p class="muted facts">
     <span>{clearance}</span>
+    {site.url && <a class="paper" href={site.url}>{site.url.replace('https://', '')}</a>}
     <span class="paper">{site.email}</span>
     <span class="paper">{site.github.replace('https://', '')}</span>
     <a class="screen" href="/redford-hudson-resume.pdf">Download as PDF</a>
@@ -108,12 +109,12 @@ import { awards, clearance, education, groups, publications, siteVisits } from '
   @media print {
     .screen { display: none; }
     h1.paper { display: block; font-size: 22pt; }
-    span.paper { display: inline; }
-    .lead, .facts, .entry, .block, .points { font-size: 8.8pt; line-height: 1.28; }
+    span.paper, a.paper { display: inline; }
+    .lead, .facts, .entry, .block, .points { font-size: 8.8pt; line-height: 1.25; }
     .lead { margin-top: 4pt; }
-    section { margin-top: 7.5pt; padding-top: 0; }
+    section { margin-top: 6.5pt; padding-top: 0; }
     h2 { margin-bottom: 3pt; font-size: 12pt; break-after: avoid; }
-    h3 { font-size: 9.3pt; line-height: 1.28; }
+    h3 { font-size: 9.3pt; line-height: 1.25; }
     .entry { grid-template-columns: 1.4in 1fr; gap: 0 0.2in; break-inside: avoid; }
     .entry + .entry, .block + .block { margin-top: 4pt; }
     .tight + .tight { margin-top: 1pt; }

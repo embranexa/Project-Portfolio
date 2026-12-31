@@ -33,6 +33,7 @@ export const groups: Group[] = [
           'Build dashboards that show the financial health of the naval supply chain and help improve ship construction.',
           'Engineer predictive data pipelines for shipyard labor, using Earned Value Management techniques.',
           'Brief senior officers on findings and on ways to improve the supply of parts and spares.',
+          'Support cloud migration, systems administration and workflow automation.',
           'Completed shipyard rotations to study shop-floor operations.',
         ],
       },
@@ -162,7 +163,10 @@ export const groups: Group[] = [
         id: 'embra-nexa',
         title: 'Embra Nexa',
         date: 'In progress',
-        points: ['A whole-body instrument built from wearable sensors, computer vision, audio models and a custom control surface.'],
+        points: [
+          'A human augmentation suit played as an instrument, built from wearable sensors, computer vision, audio models and a custom control surface.',
+          'Designed five two-layer circuit boards, three bench-tested so far, and wrote the ESP32 firmware that streams motion and 16-channel pressure data.',
+        ],
         links: [{ label: 'See the project', url: '/projects/embra-nexa/' }],
       },
       {
@@ -180,7 +184,7 @@ export const groups: Group[] = [
       {
         id: 'golden-road',
         title: 'Golden Road Guild',
-        points: ['Built scrapers and Docker services, and set up CI/CD and cross-platform desktop builds.'],
+        points: ['Built scrapers, ran virtualized and Docker services, and set up CI/CD and cross-platform desktop builds.'],
       },
       {
         id: 'blueprint-forge',

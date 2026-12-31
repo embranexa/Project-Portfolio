@@ -45,7 +45,7 @@ export const layers: Layer[] = [
   {
     id: 'software',
     title: 'Software',
-    skills: ['React', 'Three.js', 'FastAPI', 'Docker', 'CI/CD', 'GLSL'],
+    skills: ['React', 'Three.js', 'FastAPI', 'Docker', 'CI/CD', 'Cloud migration', 'GLSL'],
     evidence: [
       { label: 'Adventure Engine', detail: '3D web app with a 72-endpoint API', href: resume('adventure-engine') },
       { label: 'Golden Road Guild', detail: 'Scrapers, Docker services and desktop builds', href: resume('golden-road') },
